@@ -1,0 +1,31 @@
+services:
+  tracker:
+    build: .
+    container_name: taobao-tracker
+    restart: unless-stopped
+    volumes:
+      - ./db:/app/db                    # SQLite persistence
+      - ./credentials.json:/app/credentials.json:ro  # Google service account
+      - ./.env:/app/.env:ro             # Environment config
+      - /path/to/chrome/profile:/tmp/chrome-profile:ro  # Chrome cookie source (Mac)
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    healthcheck:
+      test: ["CMD", "python", "-c", "from app.models import init_db; init_db()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  dashboard:
+    build: .
+    container_name: taobao-dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./db:/app/db:ro                 # Read-only DB access
+      - ./credentials.json:/app/credentials.json:ro
+      - ./.env:/app/.env:ro
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    command: ["streamlit", "run", "app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
