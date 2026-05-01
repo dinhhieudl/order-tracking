@@ -1,0 +1,25 @@
+services:
+  tracker:
+    build: .
+    container_name: taobao-tracker-ext
+    restart: unless-stopped
+    volumes:
+      - ./db:/app/db
+      - ./credentials.json:/app/credentials.json:ro
+      - ./.env:/app/.env:ro
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+
+  dashboard:
+    build: .
+    container_name: taobao-dashboard-ext
+    restart: unless-stopped
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./db:/app/db:ro
+      - ./credentials.json:/app/credentials.json:ro
+      - ./.env:/app/.env:ro
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    command: ["streamlit", "run", "app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
